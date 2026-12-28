@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "node:test": "./node-test.mjs",
+    "node:assert/strict": "./node-assert.mjs",
+    "node:fs": "./node-fs.mjs"
+  }
+}
