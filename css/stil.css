@@ -1,0 +1,250 @@
+/* Drei Stimmungen: abend (Vorbereitung und Umlauf), nacht (fast schwarz, Glut), tag (Nebel über den Tannen).
+   Wer auf den Tisch schaut, sieht sofort, welche Zeit gerade ist. */
+:root {
+  --grund: #12241f;
+  --flaeche: #1d372f;
+  --schrift: #e9eadb;
+  --leise: #a3b8a9;
+  --akzent: #f0cf7a;
+  --auf-akzent: #12241f;
+  --linie: #35564a;
+  --ueberschrift: "Noto Serif", "Iowan Old Style", Georgia, serif;
+  --text: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+:root[data-thema=tag] {
+  --grund: #dfe4d8;
+  --flaeche: #f1f3ea;
+  --schrift: #16302b;
+  --leise: #4c6057;
+  --akzent: #a3271f;
+  --auf-akzent: #fff6ec;
+  --linie: #b3c0b1;
+  color-scheme: light;
+}
+:root[data-thema=nacht] {
+  --grund: #040302;
+  --flaeche: #100a05;
+  --schrift: #ad7440;
+  --leise: #8a5d34;
+  --akzent: #3b220f;
+  --auf-akzent: #cf8f50;
+  --linie: #2c1b0d;
+}
+:root[data-thema=schwarz] { --grund: #000; --schrift: #000; --leise: #000; --linie: #000; }
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--grund); }
+body {
+  color: var(--schrift);
+  font: 400 17px/1.45 var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--ueberschrift); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 26px; }
+h2 { font-size: 20px; margin: 26px 0 10px; }
+h3 { font-size: 17px; }
+ul { list-style: none; padding: 0; }
+.leise { color: var(--leise); }
+.klein { font-size: 15px; }
+.gross { font-size: 21px; }
+.riesig { font: 700 clamp(34px, 11cqmin, 54px)/1.1 var(--ueberschrift); overflow-wrap: anywhere; }
+
+/* ---------- Bühne: dreht sich in Vierteln zur Person, die dran ist ---------- */
+#rahmen {
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  container-type: size;
+}
+#buehne {
+  position: absolute; left: 50%; top: 50%;
+  width: min(100cqw, 560px); height: 100cqh;
+  transform: translate(-50%, -50%) rotate(var(--dreh, 0deg));
+  container: buehne / size;
+}
+#buehne.quer { width: 100cqh; height: 100cqw; }
+#ebene { position: fixed; inset: 0; z-index: 5; background: var(--grund); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); display: flex; justify-content: center; }
+#ebene .schirm { width: min(100%, 560px); }
+
+.schirm { height: 100%; display: flex; flex-direction: column; }
+.kopf { display: flex; align-items: flex-start; min-height: 60px; padding: 4px 4px 0; }
+.titel { flex: 1; min-width: 0; text-align: center; padding: 12px 0 6px; }
+.titel p { color: var(--leise); font-size: 15px; margin-top: 4px; text-wrap: balance; }
+.inhalt { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 16px 10px; scrollbar-width: none; }
+.inhalt::-webkit-scrollbar { display: none; }
+.fuss { padding: 8px 16px 14px; display: grid; gap: 8px; }
+.mitte .inhalt { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; text-align: center; }
+
+.ecke { flex: none; width: 56px; height: 56px; display: grid; place-items: center; color: var(--leise); font-size: 30px; line-height: 1; }
+.ecke svg { width: 26px; }
+.schrittzahl { font-size: 14px; }
+.notfall { position: relative; touch-action: none; }
+.punkte { font-size: 13px; letter-spacing: 2px; }
+.notfall::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 2px solid var(--leise); opacity: 0; transform: scale(.4); }
+.notfall.haelt::after { opacity: 1; transform: scale(1); transition: transform 2s linear, opacity .2s; }
+
+/* ---------- Knöpfe ---------- */
+.knopf { min-height: 56px; padding: 10px 18px; border-radius: 12px; font-weight: 600; font-size: 18px; width: 100%; }
+.haupt { background: var(--akzent); color: var(--auf-akzent); }
+.neben { border: 1.5px solid var(--linie); color: var(--schrift); font-weight: 500; font-size: 16px; }
+.knopf:disabled { background: transparent; border: 1.5px dashed var(--linie); color: var(--leise); cursor: default; }
+.knopf:not(:disabled):active, .wahl:active { transform: translateY(1px); }
+[data-thema=nacht] .knopf:active, [data-thema=nacht] .wahl:active { transform: none; }
+.gefahr { color: #f09a86; }
+[data-thema=nacht] .gefahr { color: var(--schrift); }
+.paar { display: flex; gap: 8px; }
+.textknopf { min-height: 56px; width: 100%; color: var(--leise); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Auswahl ---------- */
+.gitter { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(56px, 76px); gap: 8px; min-height: 100%; align-content: center; width: 100%; }
+.gitter.viele { gap: 6px; height: 100%; grid-auto-rows: minmax(56px, 1fr); }
+.mitte .gitter, .gitter.modus { min-height: 0; }
+.gitter.einspaltig { grid-template-columns: 1fr; grid-auto-rows: minmax(56px, 66px); }
+.wahl {
+  background: var(--flaeche); border: 1.5px solid var(--linie); border-radius: 12px; padding: 4px 10px;
+  font-size: 20px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; line-height: 1.15; user-select: none;
+}
+.wahl.breit { grid-column: 1 / -1; }
+.wahl[aria-pressed=true] { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); }
+[data-thema=nacht] .wahl[aria-pressed=true] { border-color: var(--schrift); }
+/* Nachts liegen Namen und Bestätigen dicht beieinander: Es bewegt sich nur der Finger, nicht der Arm. */
+[data-thema=nacht] .gitter { align-content: end; }
+[data-thema=nacht] .unten .inhalt { justify-content: safe flex-end; }
+.modus { grid-auto-rows: auto; }
+.modus .wahl { padding: 14px 10px; display: grid; gap: 2px; font-weight: 500; font-size: 17px; }
+
+/* ---------- Umlauf ---------- */
+.halten { width: 100%; height: 100%; min-height: 220px; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 20px; text-align: center; background: var(--flaeche); border: 1.5px solid var(--linie); border-radius: 16px; touch-action: none; font-size: 22px; line-height: 1.35; }
+.halten .zeile-1 { font: 700 28px/1.2 var(--ueberschrift); }
+.halten.liebe .zeile-2 { font: 700 28px/1.2 var(--ueberschrift); margin-top: -8px; }
+.halten.liebe { padding-inline: 8px; }
+.halten.liebe .zeile-3 { font-size: 17px; white-space: nowrap; }
+.aufforderung { color: var(--leise); }
+
+/* ---------- Tisch mit Namen am Rand ---------- */
+.tischmitte .kopf { position: absolute; right: 0; top: 0; z-index: 2; }
+.tischmitte .kopf > :not(.notfall) { display: none; }
+.tischmitte .fuss { display: none; }
+.tischmitte .inhalt { position: relative; padding: 16px; }
+.tischmitte.mitrand .inhalt { padding: 64px; }
+.punkte-liste { display: grid; gap: 8px; margin: 4px 0 12px; text-wrap: balance; }
+.rand { position: absolute; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px 14px; font-size: 16px; font-weight: 600; color: var(--akzent); }
+.rand-0 { bottom: 12px; left: 56px; right: 56px; align-content: flex-end; }
+.rand-1 { left: 12px; top: 60px; bottom: 60px; writing-mode: vertical-rl; align-content: flex-end; }
+.rand-2 { top: 12px; left: 56px; right: 56px; transform: rotate(180deg); align-content: flex-end; }
+.rand-3 { right: 12px; top: 60px; bottom: 60px; writing-mode: vertical-rl; transform: rotate(180deg); align-content: flex-end; }
+.sitzplan .inhalt { padding: 4px 8px; }
+.tisch { position: relative; height: 100%; min-height: 380px; border: 1.5px solid var(--linie); border-radius: 28px; background: var(--flaeche); }
+.tisch .rand { gap: 4px; color: var(--schrift); }
+.tisch .randname { min-width: 56px; min-height: 56px; padding: 6px; border-radius: 10px; }
+.tisch .rand-0 { bottom: 4px; } .tisch .rand-1 { left: 4px; } .tisch .rand-2 { top: 4px; } .tisch .rand-3 { right: 4px; }
+.tischhandy { position: absolute; inset: 0; margin: auto; width: 84px; height: 150px; border: 3px solid var(--akzent); border-radius: 14px; display: grid; place-items: center; color: var(--akzent); font-size: 14px; pointer-events: none; }
+.tischhandy::after { content: ""; position: absolute; bottom: 7px; width: 26px; height: 3px; border-radius: 2px; background: currentColor; }
+.sitzplan .fuss p { text-align: center; }
+
+/* ---------- Tag ---------- */
+.grab { display: grid; gap: 4px; padding: 10px 0; width: 100%; }
+.grab + .grab { border-top: 1.5px solid var(--linie); }
+.rolle { color: var(--akzent); font-weight: 600; }
+.countdown { font: 700 min(60cqmin, 260px)/1 var(--ueberschrift); }
+.countdown.wort { font-size: min(24cqmin, 110px); }
+.uhr { font: 700 84px/1 var(--ueberschrift); font-variant-numeric: tabular-nums; }
+.uhr.steht { opacity: .45; }
+.diskussion svg { width: min(100%, 340px); }
+
+.vollbild { position: relative; }
+.landschaft { position: fixed; inset: 0; }
+.landschaft svg { width: 100%; height: 100%; display: block; }
+.vollbild > :not(.landschaft) { position: relative; }
+.ruhig .inhalt { position: static; }
+.ruhig .landschaft { z-index: -1; }
+.ruhig .aufgang { animation: none; }
+.start .inhalt { padding-top: 32px; }
+.start .fuss { padding-bottom: 22px; }
+.start .neben { background: var(--grund); }
+.marke { font-size: clamp(40px, 13cqw, 60px); letter-spacing: -.01em; }
+.start p { max-width: 15em; margin-top: 8px; font-size: 18px; }
+.aufgang { animation: aufgang 3.2s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes aufgang { from { transform: translateY(330px); } }
+.blinzeln { animation: blinzeln 6s 1s infinite; }
+.blinzeln.spaet { animation: blinzeln 7.5s 3.4s infinite; }
+@keyframes blinzeln { 0%, 93%, 100% { opacity: 1; } 95%, 97% { opacity: 0; } }
+
+.aufloesung li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linie); font-weight: 600; font-size: 18px; }
+.aufloesung .tot span:first-child { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--leise); }
+.aufloesung .rolle { text-align: right; }
+.kapitel { margin-bottom: 14px; }
+.kapitel li { padding: 3px 0; }
+
+/* ---------- Vorbereitung ---------- */
+.eingabe { display: flex; gap: 8px; }
+.eingabe input { flex: 1; min-width: 0; height: 56px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--linie); background: var(--flaeche); font-size: 19px; user-select: text; -webkit-user-select: text; }
+.eingabe input::placeholder { color: var(--leise); }
+.eingabe button { padding: 0 20px; border-radius: 12px; background: var(--flaeche); border: 1.5px solid var(--linie); font-weight: 600; }
+.meldung { padding: 8px 2px 0; color: var(--akzent); }
+.spielerliste { margin-top: 10px; }
+.spielerliste li { display: flex; border-bottom: 1px solid var(--linie); }
+.spielerliste li > button:not(.schalter) { width: 56px; min-height: 56px; font-size: 22px; flex: none; }
+.spielerliste li > button:disabled { opacity: .3; }
+.name { flex: 1; min-width: 0; font-size: 19px; font-weight: 600; text-align: left; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aus .name { color: var(--leise); font-weight: 400; }
+.schalter { flex: 1; width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 2px; text-align: left; }
+.schalter i { flex: none; width: 48px; height: 28px; border-radius: 14px; border: 2px solid var(--leise); position: relative; }
+.schalter i::after { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--leise); transition: transform .15s; }
+.schalter[aria-checked=true] i { background: var(--akzent); border-color: var(--akzent); }
+.schalter[aria-checked=true] i::after { background: var(--auf-akzent); transform: translateX(20px); }
+.schalterliste li + li { border-top: 1px solid var(--linie); }
+.schalterliste strong, .rollentext strong, .checkliste strong { display: block; font-weight: 600; }
+.schalterliste .leise, .rollentext .leise, .checkliste .leise { display: block; line-height: 1.35; }
+.zeile { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.rollenliste li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 72px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+.rollentext { min-width: 0; }
+.zaehler { display: flex; align-items: center; flex: none; }
+.zaehler button { width: 56px; height: 56px; font-size: 28px; color: var(--akzent); }
+.zaehler button:disabled { color: var(--linie); }
+.anzahl { width: 26px; text-align: center; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+.anzahl.fest { width: 138px; }
+.checkliste label { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; min-height: 56px; border-bottom: 1px solid var(--linie); }
+.checkliste input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--akzent); }
+.checkliste label:has(:checked) > span { opacity: .6; }
+.regler { display: flex; align-items: center; gap: 14px; min-height: 56px; width: 100%; }
+.regler span { width: 104px; flex: none; text-align: left; }
+.regler input { flex: 1; min-width: 0; height: 56px; background: none; appearance: none; -webkit-appearance: none; }
+/* Eigene Spur, weil die des Browsers nachts weiß leuchtet. */
+.regler input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--linie); }
+.regler input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--linie); }
+.regler input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--schrift); }
+.regler input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--schrift); }
+.regler select { flex: 1; min-width: 0; height: 48px; border-radius: 10px; border: 1.5px solid var(--linie); background: var(--flaeche); padding: 0 10px; }
+.warnung { border: 2px solid var(--akzent); border-radius: 12px; padding: 14px; margin-bottom: 8px; }
+.warnung p { margin-top: 6px; }
+.inhalt .paar { margin: 8px 0 14px; }
+
+/* ---------- Gedrehte Bühne: breit und niedrig ---------- */
+@container buehne (min-aspect-ratio: 1/1) {
+  .kopf { min-height: 56px; }
+  .titel { padding: 6px 0 2px; }
+  .titel h1 { font-size: 22px; }
+  .titel p { margin-top: 1px; }
+  .inhalt { padding-block: 2px; }
+  .fuss { grid-auto-flow: column; grid-auto-columns: 1fr; padding: 6px 16px 8px; }
+  .gitter { grid-template-columns: repeat(4, 1fr); }
+  .gitter.viele { grid-template-columns: repeat(5, 1fr); }
+  .gitter.sehrviele { grid-template-columns: repeat(6, 1fr); }
+  .gitter.sehrviele .wahl { font-size: 18px; }
+  .sehrviele .breit { grid-column: auto; }
+  .gitter.wenige { grid-template-columns: repeat(2, 1fr); }
+  .mitte .inhalt { gap: 8px; }
+  .riesig { font-size: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aufgang, .blinzeln, .blinzeln.spaet { animation: none; }
+}
